@@ -311,6 +311,7 @@ const App: React.FC = () => {
         a.crossOrigin = 'anonymous';
         a.preload = 'none';
         audioTagRef.current = a;
+        if (import.meta.env.DEV) (window as any).__radio = { a, gain: () => gainNodeRef.current?.gain.value };
         // Als de stream wegvalt: opnieuw verbinden. Eerste fout op direct = waarschijnlijk CORS -> via server.
         a.addEventListener('error', () => {
           if (!playingRef.current) return;
