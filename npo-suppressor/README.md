@@ -1,44 +1,25 @@
-# NPO Radio 2 Smart Suppressor
+# R2 Dimmer
 
-Speelt NPO Radio 2 af en dimt automatisch bij nieuws, reclame en verkeersinformatie.
+Speelt NPO Radio 2 af en dimt op vaste tijden rond nieuws en reclame. Is Spotify gekoppeld, dan speelt tijdens het dimmen je eigen afspeellijst.
 
-## Modi
-- **AI**: Gemini (`gemini-live-1`) luistert mee en dimt bij nieuws, reclame en verkeer.
-- **Tijdschema**: dimt op vaste tijden, zonder AI (gratis). Standaard xx:55–xx:07 en xx:30–xx:33.
-- **AI + vangnet**: de AI beslist. Valt de AI weg, of heeft hij in een tijdvenster nog niets gemeld, dan dimt het tijdschema.
-- Muzieknacht (01:00–06:00): standaard niet dimmen. Alles is aan te passen via het tandwiel.
+Online: https://ruim.vercel.app. Elke push naar `main` zet automatisch een nieuwe versie online (Root Directory: `npo-suppressor`).
 
-## Kosten
-`gemini-live-1` kost ongeveer $0,005 per minuut luisteren.
-- Zuinige stand: ongeveer 21 minuten per uur, dus ongeveer €1,75 per dag als de radio 18 uur aanstaat.
-- Altijd meeluisteren: ongeveer €5 per dag.
-- Met de gratis Gemini-laag betaal je niets, maar zitten er limieten aan.
-
-De app houdt het verbruik zelf bij.
-
-## Online (Vercel)
-- Root Directory: `npo-suppressor`
-- Environment Variable: `GEMINI_API_KEY`
-
-Elke push naar `main` zet automatisch een nieuwe versie online.
+## Spotify koppelen
+Nodig: Spotify Premium en een app in het [Spotify Dashboard](https://developer.spotify.com/dashboard).
+1. Zet daar bij **Redirect URIs** exact `https://ruim.vercel.app/` (met de schuine streep).
+2. Open in R2 Dimmer **Instellingen**, zet Spotify aan, vul de Client ID in en tik op **Verbind met Spotify**.
+3. Kies een afspeellijst. Doe dit op elk apparaat één keer.
 
 ## Op je Android-telefoon
-1. Open de Vercel-link in **Chrome**.
-2. Tik rechtsboven op **⋮** en kies **"App installeren"** of **"Toevoegen aan startscherm"**.
-3. Open de app vanaf je beginscherm en druk op de grote oranje knop.
-
-De app speelt door als het scherm uit staat. Je bedient hem ook vanaf het vergrendelscherm of via bluetooth in de auto.
-Tip: zet bij Android-instellingen → Apps → Chrome → Batterij op **"Onbeperkt"**. Dan stopt Android de radio niet stiekem.
-
-## Lokaal (voor ontwikkelaars)
-```
-cp .env.example .env   # vul GEMINI_API_KEY in
-npm install
-npm run dev            # http://localhost:5180
-npm test               # tests van het tijdschema
-```
+Open de link in Chrome, tik op **⋮** en kies **App installeren** of **Toevoegen aan startscherm**.
 
 ## Techniek
-- `api/token.ts`: maakt een kortlevend Gemini-token aan (de sleutel blijft op de server).
-- `api/stream.ts`: reserveroute voor de stream (omroep.nl staat CORS toe, dus normaal niet nodig).
-- `src/lib/schedule.ts`: logica van het tijdschema, met tests.
+- `src/lib/schedule.ts`: wanneer er gedimd wordt.
+- `src/lib/spotifyAuth.ts`: inloggen en token vernieuwen.
+- `src/lib/spotifyPlayer.ts`: één blijvende speler die zichzelf herstelt. De radio gaat pas naar 0% als Spotify echt speelt, anders naar 5%.
+
+```
+npm install
+npm run dev   # http://127.0.0.1:5180
+npm test
+```

@@ -11,5 +11,5 @@
     "allowImportingTsExtensions": false,
     "types": ["vite/client", "vite-plugin-pwa/client", "node"]
   },
-  "include": ["src", "api", "shared"]
+  "include": ["src"]
 }

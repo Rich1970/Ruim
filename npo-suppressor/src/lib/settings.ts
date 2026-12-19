@@ -1,33 +1,28 @@
-import { DEFAULT_SCHEDULE, Schedule } from './schedule';
-import type { Mode, ListenMode } from '../types';
+import type { Blocks } from './schedule';
 
-export interface Settings {
-  mode: Mode;
-  listen: ListenMode;
-  schedule: Schedule;
-  dimLevel: number; // 0..1, volume tijdens dimmen
+export interface Settings extends Blocks {
+  spotifyEnabled: boolean;
+  spotifyClientId: string;
+  spotifyPlaylist: string;
 }
 
-export const DEFAULT_SETTINGS: Settings = {
-  mode: 'hybrid',
-  listen: 'eco',
-  schedule: DEFAULT_SCHEDULE,
-  dimLevel: 0.04,
+export const DEFAULTS: Settings = {
+  top: { enabled: true, start: 58, end: 7, weekendEnabled: true },
+  half: { enabled: true, start: 29, end: 32, weekendEnabled: false },
+  spotifyEnabled: false,
+  spotifyClientId: '',
+  spotifyPlaylist: '',
 };
 
-const KEY = 'npo2-settings-v1';
+const KEY = 'r2_dim_settings';
 
 export function loadSettings(): Settings {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return DEFAULT_SETTINGS;
-    const s = JSON.parse(raw);
-    return { ...DEFAULT_SETTINGS, ...s, schedule: { ...DEFAULT_SCHEDULE, ...s.schedule } };
+    const s = JSON.parse(localStorage.getItem(KEY) || '{}');
+    return { ...DEFAULTS, ...s, top: { ...DEFAULTS.top, ...s.top }, half: { ...DEFAULTS.half, ...s.half } };
   } catch {
-    return DEFAULT_SETTINGS;
+    return DEFAULTS;
   }
 }
 
-export function saveSettings(s: Settings) {
-  localStorage.setItem(KEY, JSON.stringify(s));
-}
+export const saveSettings = (s: Settings) => localStorage.setItem(KEY, JSON.stringify(s));
